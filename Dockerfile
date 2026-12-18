@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
 # Go Version
-ARG GO_VERSION="1.23.4"
-ARG GO_IMAGE_DIGEST="sha256:6a84ccdb73e005d0ee7bfff6066f230612ca9dff3e88e31bfc752523c3a271f8"
+ARG GO_VERSION="1.26.12"
+ARG GO_IMAGE_DIGEST="sha256:a04f08a0419e7c990de54ba771f8c313132fba42950480fe601c5396b212811e"
 # WASMVM Version
-ARG WASMVM_VERSION="v2.2.9"
-ARG WASMVM_SHA256="56e7c590fe11a6a51381c80c2710f71af1244acfb8cd1d5839d638313b7bd401"
+ARG WASMVM_VERSION="v2.2.11"
+ARG WASMVM_SHA256="fddb681e52fcc409b2bd51af1f4e9692506d0617ce6095f37a8fc66f1b5cf3b6"
 
-FROM golang:${GO_VERSION}-alpine3.20@${GO_IMAGE_DIGEST} AS builder
+FROM golang:${GO_VERSION}-alpine3.24@${GO_IMAGE_DIGEST} AS builder
 
 WORKDIR /src
 
@@ -16,7 +16,7 @@ RUN apk add --no-cache binutils-gold build-base ca-certificates curl file git li
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
-    test "$(go env GOVERSION)" = "go1.23.4" \
+    test "$(go env GOVERSION)" = "go1.26.12" \
     && go mod download
 
 ARG TARGETARCH
@@ -25,8 +25,9 @@ ARG WASMVM_SHA256
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     test "${TARGETARCH}" = "amd64" \
-    && test "$(go list -mod=readonly -m -f '{{.Version}}' github.com/CosmWasm/wasmd)" = "v0.54.10" \
+    && test "$(go list -mod=readonly -m -f '{{.Version}}' github.com/CosmWasm/wasmd)" = "v0.54.12" \
     && test "$(go list -mod=readonly -m -f '{{.Version}}' github.com/CosmWasm/wasmvm/v2)" = "${WASMVM_VERSION}" \
+    && test "$(go list -mod=readonly -m -f '{{.Version}}' github.com/cometbft/cometbft)" = "v0.38.27" \
     && curl --fail --location --retry 3 --silent --show-error \
       "https://github.com/CosmWasm/wasmvm/releases/download/${WASMVM_VERSION}/libwasmvm_muslc.x86_64.a" \
       -o /lib/libwasmvm_muslc.x86_64.a \

@@ -1,7 +1,6 @@
 PACKAGES=$(shell go list ./... | grep -v '/simulation')
 VERSION := $(shell echo $(shell git describe --tags --always) | sed 's/^v//')
 COMMIT := $(shell git log -1 --format='%H')
-BRANCH := $(shell git branch --show-current)
 
 include Makefile.ledger
 
@@ -30,10 +29,9 @@ install: go.sum
 		go install -mod=readonly $(BUILD_FLAGS) ./cmd/firmachaind
 
 docker-img-from-current-branch:
-	docker build \
-		--build-arg GIT_VERSION=$(VERSION) \
-		--build-arg GIT_COMMIT=$(COMMIT) \
-		--build-arg GIT_BRANCH=$(BRANCH) \
+	docker build --platform linux/amd64 \
+		--build-arg VERSION="$(VERSION)" \
+		--build-arg COMMIT="$(COMMIT)" \
 		-t firmachain .
 
 go.sum: go.mod
