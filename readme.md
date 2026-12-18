@@ -24,9 +24,7 @@ FirmaChain now builds on [CometBFT](https://github.com/cometbft/cometbft) consen
 
 ### Install Go ###
 
-**Go v1.21 or higher** is required for building and running FirmaChain.
-
-**NOTE** : we updated Go requirements from `v1.18` to `v1.21` in `Firmachain v0.4.0`
+Building FirmaChain from source requires **Go 1.25.0 or later**. CI and the Docker builder use **Go 1.26.12**.
 
 </br>
 
@@ -62,6 +60,14 @@ make install
 ```
 
 After the successful build, you will find `firmachaind` binary on the `~/go/bin` build path.
+
+### Build a Linux/amd64 Docker image
+
+Run this command from the repository root to build the local `firmachain` image for `linux/amd64`.
+
+```bash
+make docker-img-from-current-branch
+```
 
 </br>
 
